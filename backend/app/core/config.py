@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: List[str] = ["http://localhost:3000"]
 
+    # Test User Credentials (optional, for testing)
+    TEST_USER_EMAIL: str = ""
+    TEST_USER_PASSWORD: str = ""
+
     class Config:
         env_file = ".env"
         case_sensitive = True
