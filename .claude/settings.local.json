@@ -9,7 +9,14 @@
       "Bash(npx shadcn@latest init:*)",
       "mcp__shadcn__getComponent",
       "Bash(npx shadcn@latest add:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(source venv/bin/activate)",
+      "Bash(python:*)",
+      "Bash(uvicorn:*)",
+      "Bash(bash -c \"source venv/bin/activate && uvicorn app.main:app --reload --port 8000\")",
+      "Bash(npm run dev:*)",
+      "Bash(curl:*)",
+      "Bash(ls:*)"
     ],
     "deny": [],
     "ask": []
