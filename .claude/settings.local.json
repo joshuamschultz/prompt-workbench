@@ -16,7 +16,16 @@
       "Bash(bash -c \"source venv/bin/activate && uvicorn app.main:app --reload --port 8000\")",
       "Bash(npm run dev:*)",
       "Bash(curl:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(pip show:*)",
+      "Bash(pip install:*)",
+      "Bash(alembic upgrade:*)",
+      "Bash(PGPASSWORD=DXB7tdt6pwv9yne_ewg psql:*)",
+      "Read(//tmp/**)",
+      "Bash(python3:*)",
+      "Bash(pkill:*)",
+      "Bash(bash -c \"source venv/bin/activate && uvicorn app.main:app --reload --port 8000 > /tmp/backend.log 2>&1 &\")",
+      "Read(//Users/joshschultz/AI/**)"
     ],
     "deny": [],
     "ask": []

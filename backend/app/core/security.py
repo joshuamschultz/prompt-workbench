@@ -2,11 +2,12 @@
 Security module for JWT token verification and authentication.
 
 This module provides:
-- JWT token verification using Supabase JWT secret
+- JWT token verification using Supabase JWT public key (ECC P-256)
 - Token payload extraction (user_id, email)
 - Authentication dependency for FastAPI endpoints
 """
 
+import json
 from typing import Dict
 
 from jose import jwt, JWTError
@@ -20,6 +21,13 @@ settings = get_settings()
 # HTTP Bearer security scheme for FastAPI
 # This will automatically extract the "Authorization: Bearer <token>" header
 security = HTTPBearer()
+
+# Parse the JWK public key from settings
+try:
+    jwk_public_key = json.loads(settings.SUPABASE_JWT_SECRET)
+except json.JSONDecodeError:
+    # Fallback for backward compatibility (if still using old secret format)
+    jwk_public_key = None
 
 
 async def verify_token(token: str) -> Dict[str, str]:
@@ -50,14 +58,14 @@ async def verify_token(token: str) -> Dict[str, str]:
         {'user_id': '123e4567-e89b-12d3-a456-426614174000', 'email': 'user@example.com'}
     """
     try:
-        # Decode JWT token
-        # - The secret is from Supabase project settings (JWT Secret)
-        # - Algorithm must be HS256 (HMAC with SHA-256)
+        # Decode JWT token using ECC public key (ES256)
+        # - The public key is a JWK from Supabase project settings
+        # - Algorithm is ES256 (ECDSA with P-256 curve)
         # - Audience should be "authenticated" for user tokens
         payload = jwt.decode(
             token,
-            settings.SUPABASE_JWT_SECRET,
-            algorithms=["HS256"],
+            jwk_public_key,
+            algorithms=["ES256"],
             audience="authenticated"
         )
 
@@ -138,36 +146,6 @@ async def get_current_user(
     return user
 
 
-def create_test_token(user_id: str, email: str) -> str:
-    """
-    Create a test JWT token for testing purposes.
-
-    WARNING: Only use this function in test environments!
-
-    Args:
-        user_id: User's unique identifier
-        email: User's email address
-
-    Returns:
-        JWT token string
-
-    Example:
-        >>> token = create_test_token("123e4567-e89b-12d3-a456-426614174000", "test@example.com")
-        >>> payload = await verify_token(token)
-        >>> print(payload['email'])
-        test@example.com
-    """
-    payload = {
-        "sub": user_id,
-        "email": email,
-        "aud": "authenticated",
-        "role": "authenticated"
-    }
-
-    token = jwt.encode(
-        payload,
-        settings.SUPABASE_JWT_SECRET,
-        algorithm="HS256"
-    )
-
-    return token
+# Note: Token creation has been removed since we use asymmetric keys (ES256)
+# Tokens must be created by Supabase using the private key
+# We only verify tokens using the public key

@@ -1,0 +1,2 @@
+- If you don't know something, ask me. dont guess, and don't assume. Just ask.
+- Do things right the first time. Creating work arounds and short cuts to force something always ends poorly.
