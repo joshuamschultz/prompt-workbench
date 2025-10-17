@@ -29,3 +29,12 @@ httpx<0.26,>=0.24
 
 # CORS
 python-dotenv==1.0.0
+
+# LLM Providers (Sprint 3)
+openai==1.59.7
+tiktoken==0.8.0
+anthropic==0.42.0
+google-generativeai==0.8.5
+
+# Encryption
+cryptography==44.0.0

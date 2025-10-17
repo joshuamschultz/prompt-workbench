@@ -7,12 +7,14 @@ import { Input } from '@/components/ui/input'
 import { Loader2, Plus, Search } from 'lucide-react'
 import { PromptEditorModal } from '@/components/prompts/prompt-editor-modal'
 import { PromptCard } from '@/components/prompts/prompt-card'
+import { PromptRunModal } from '@/components/prompts/prompt-run-modal'
 import type { Prompt } from '@/lib/api/prompts'
 
 export default function PromptsPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [isEditorOpen, setIsEditorOpen] = useState(false)
+  const [isRunModalOpen, setIsRunModalOpen] = useState(false)
   const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(null)
   const [editorMode, setEditorMode] = useState<'create' | 'edit'>('create')
 
@@ -47,6 +49,11 @@ export default function PromptsPage() {
     // For now, clicking a card opens edit mode
     // In the future, this could open a detail view
     handleEdit(prompt)
+  }
+
+  const handleRun = (prompt: Prompt) => {
+    setSelectedPrompt(prompt)
+    setIsRunModalOpen(true)
   }
 
   return (
@@ -112,6 +119,7 @@ export default function PromptsPage() {
                 prompt={prompt}
                 onEdit={handleEdit}
                 onClick={handleCardClick}
+                onRun={handleRun}
               />
             ))}
           </div>
@@ -124,6 +132,17 @@ export default function PromptsPage() {
         onOpenChange={setIsEditorOpen}
         prompt={selectedPrompt}
         mode={editorMode}
+      />
+
+      {/* Run Modal */}
+      <PromptRunModal
+        prompt={selectedPrompt}
+        open={isRunModalOpen}
+        onOpenChange={setIsRunModalOpen}
+        onComplete={() => {
+          // Optionally navigate to runs page
+          console.log('Run completed')
+        }}
       />
     </div>
   )

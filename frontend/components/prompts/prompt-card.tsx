@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Edit, Copy, Trash2, MoreHorizontal } from "lucide-react"
+import { Edit, Copy, Trash2, MoreHorizontal, Play } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useDeletePrompt, useDuplicatePrompt } from "@/lib/hooks/use-prompts"
 import type { Prompt } from "@/lib/api/prompts"
@@ -14,9 +14,10 @@ interface PromptCardProps {
   prompt: Prompt
   onEdit: (prompt: Prompt) => void
   onClick?: (prompt: Prompt) => void
+  onRun?: (prompt: Prompt) => void
 }
 
-export function PromptCard({ prompt, onEdit, onClick }: PromptCardProps) {
+export function PromptCard({ prompt, onEdit, onClick, onRun }: PromptCardProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const deletePrompt = useDeletePrompt()
   const duplicatePrompt = useDuplicatePrompt()
@@ -45,6 +46,13 @@ export function PromptCard({ prompt, onEdit, onClick }: PromptCardProps) {
   const handleCardClick = () => {
     if (onClick) {
       onClick(prompt)
+    }
+  }
+
+  const handleRun = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (onRun) {
+      onRun(prompt)
     }
   }
 
@@ -125,6 +133,18 @@ export function PromptCard({ prompt, onEdit, onClick }: PromptCardProps) {
           )}
           <span className="ml-auto">{timeAgo}</span>
         </div>
+
+        {/* Run button */}
+        {onRun && (
+          <Button
+            size="sm"
+            className="w-full"
+            onClick={handleRun}
+          >
+            <Play className="h-4 w-4 mr-2" />
+            Run Prompt
+          </Button>
+        )}
       </CardContent>
     </Card>
   )

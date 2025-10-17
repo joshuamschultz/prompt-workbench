@@ -9,7 +9,15 @@
       "Bash(find:*)",
       "Bash(pkill:*)",
       "Bash(lsof:*)",
-      "mcp__playwright"
+      "mcp__playwright",
+      "Bash(alembic current:*)",
+      "Bash(python -m alembic:*)",
+      "Bash(source venv/bin/activate)",
+      "Bash(source:*)",
+      "Bash(alembic revision:*)",
+      "Bash(alembic upgrade:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(python:*)"
     ],
     "deny": [],
     "ask": []
