@@ -84,13 +84,20 @@ export function PromptEditorModal({ open, onOpenChange, prompt, mode = "create" 
       tags,
     }
 
-    if (mode === "edit" && prompt) {
-      await updatePrompt.mutateAsync({ id: prompt.id, data })
-    } else {
-      await createPrompt.mutateAsync(data)
-    }
+    try {
+      if (mode === "edit" && prompt) {
+        console.log('Updating prompt:', prompt.id, data)
+        await updatePrompt.mutateAsync({ id: prompt.id, data })
+      } else {
+        console.log('Creating prompt:', data)
+        await createPrompt.mutateAsync(data)
+      }
 
-    onOpenChange(false)
+      onOpenChange(false)
+    } catch (error) {
+      console.error('Save error:', error)
+      // Don't close modal if there's an error
+    }
   }
 
   const handleCancel = () => {
