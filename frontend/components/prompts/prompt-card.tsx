@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Edit, Copy, Trash2, MoreHorizontal } from "lucide-react"
+import { Edit, Copy, Trash2, MoreHorizontal, Play } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useDeletePrompt, useDuplicatePrompt } from "@/lib/hooks/use-prompts"
 import type { Prompt } from "@/lib/api/prompts"
@@ -14,9 +14,10 @@ interface PromptCardProps {
   prompt: Prompt
   onEdit: (prompt: Prompt) => void
   onClick?: (prompt: Prompt) => void
+  onRun?: (prompt: Prompt) => void
 }
 
-export function PromptCard({ prompt, onEdit, onClick }: PromptCardProps) {
+export function PromptCard({ prompt, onEdit, onClick, onRun }: PromptCardProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const deletePrompt = useDeletePrompt()
   const duplicatePrompt = useDuplicatePrompt()
@@ -48,6 +49,13 @@ export function PromptCard({ prompt, onEdit, onClick }: PromptCardProps) {
     }
   }
 
+  const handleRun = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (onRun) {
+      onRun(prompt)
+    }
+  }
+
   const timeAgo = formatDistanceToNow(new Date(prompt.updated_at), { addSuffix: true })
   const visibleTags = prompt.tags.slice(0, 3)
   const remainingTags = prompt.tags.length - 3
@@ -72,12 +80,12 @@ export function PromptCard({ prompt, onEdit, onClick }: PromptCardProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="h-8 w-8 p-0 opacity-60 group-hover:opacity-100 transition-opacity hover:bg-accent"
               >
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={handleEdit}>
                 <Edit className="h-4 w-4 mr-2" />
                 Edit
@@ -125,6 +133,18 @@ export function PromptCard({ prompt, onEdit, onClick }: PromptCardProps) {
           )}
           <span className="ml-auto">{timeAgo}</span>
         </div>
+
+        {/* Run button */}
+        {onRun && (
+          <Button
+            size="sm"
+            className="w-full"
+            onClick={handleRun}
+          >
+            <Play className="h-4 w-4 mr-2" />
+            Run Prompt
+          </Button>
+        )}
       </CardContent>
     </Card>
   )

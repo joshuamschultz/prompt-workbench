@@ -7,7 +7,7 @@ api_router that can be included in the FastAPI application.
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, prompts
+from app.api.v1.endpoints import auth, prompts, api_keys, runs
 
 # Create main API router
 api_router = APIRouter()
@@ -24,4 +24,18 @@ api_router.include_router(
     prompts.router,
     prefix="/prompts",
     tags=["prompts"]
+)
+
+# Include API keys endpoints with /api-keys prefix
+api_router.include_router(
+    api_keys.router,
+    prefix="/api-keys",
+    tags=["api-keys"]
+)
+
+# Include runs endpoints with /runs prefix
+api_router.include_router(
+    runs.router,
+    prefix="/runs",
+    tags=["runs"]
 )

@@ -6,14 +6,31 @@ A modern prompt management and testing platform built with Next.js 15, FastAPI, 
 
 Prompt Workbench is a full-stack application for managing, versioning, and testing LLM prompts. This repository contains both the frontend and backend implementations for Sprint 1: Infrastructure & Authentication.
 
-## Features (Sprint 1)
+## Features
 
+### Sprint 1: Infrastructure & Authentication ✅
 - ✅ User authentication (email/password)
 - ✅ Secure session management with JWT tokens
 - ✅ Protected dashboard routes
 - ✅ Modern, responsive UI with Shadcn/ui components
 - ✅ Database integration with Supabase PostgreSQL
 - ✅ Row Level Security (RLS) for data isolation
+
+### Sprint 2: Prompt Management ✅
+- ✅ Prompt CRUD operations
+- ✅ Variable detection and highlighting
+- ✅ Tag system
+- ✅ Search functionality
+- ✅ Prompt library management
+
+### Sprint 3: Variable System & LLM Integration ✅
+- ✅ Template variable system with `{{variable}}` syntax
+- ✅ Secure API key management (AES-256 encryption)
+- ✅ Multi-provider LLM integration (OpenAI, Anthropic, Google)
+- ✅ Real-time streaming responses (Server-Sent Events)
+- ✅ Run history with cost/token tracking
+- ✅ Variable validation and injection
+- ✅ Automatic retry logic for transient failures
 
 ## Tech Stack
 
@@ -189,9 +206,24 @@ SUPABASE_JWT_SECRET=your-jwt-secret
 # Database
 DATABASE_URL=postgresql://postgres:password@db.your-project.supabase.co:5432/postgres
 
+# Sprint 3: Encryption Key for API Keys
+# Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+ENCRYPTION_KEY=your-base64-fernet-key-here
+
 # CORS
 CORS_ORIGINS=["http://localhost:3000"]
 ```
+
+#### Generating the Encryption Key
+
+Sprint 3 requires an encryption key for securing LLM provider API keys. Generate one:
+
+```bash
+cd backend
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Copy the output and add it to your `.env` file as `ENCRYPTION_KEY`.
 
 ### Frontend (.env.local)
 
@@ -240,13 +272,39 @@ prompt-workbench/
 
 ### Running Tests
 
-**Backend:**
+**Backend Unit Tests:**
 ```bash
 cd backend
-pytest tests/ -v
+pytest tests/unit/ -v
 ```
 
-**Frontend:**
+**Backend Integration Tests (Sprint 3):**
+```bash
+cd backend
+pytest tests/integration/test_sprint3_e2e.py -v
+
+# With coverage
+pytest tests/integration/ --cov=app --cov-report=html
+```
+
+**Frontend E2E Tests (Playwright):**
+```bash
+cd frontend
+
+# Install Playwright (first time only)
+npx playwright install
+
+# Run all E2E tests
+npm run test:e2e
+
+# Run with UI (interactive mode)
+npm run test:e2e:ui
+
+# Debug specific test
+npx playwright test --debug -g "Full flow"
+```
+
+**Linting and Type Checking:**
 ```bash
 cd frontend
 npm run lint          # Run ESLint
@@ -280,17 +338,62 @@ alembic downgrade -1
 - `POST /api/v1/auth/logout` - Logout (requires auth)
 - `GET /api/v1/auth/me` - Get current user (requires auth)
 
+### Prompts (Sprint 2)
+
+- `POST /api/v1/prompts` - Create prompt
+- `GET /api/v1/prompts` - List prompts
+- `GET /api/v1/prompts/{id}` - Get prompt by ID
+- `PUT /api/v1/prompts/{id}` - Update prompt
+- `DELETE /api/v1/prompts/{id}` - Delete prompt
+
+### API Keys (Sprint 3)
+
+- `POST /api/v1/api-keys` - Create encrypted API key
+- `GET /api/v1/api-keys` - List API keys (masked)
+- `GET /api/v1/api-keys/{id}` - Get API key
+- `PATCH /api/v1/api-keys/{id}` - Update API key
+- `DELETE /api/v1/api-keys/{id}` - Delete API key
+- `POST /api/v1/api-keys/{id}/test` - Test API key connection
+
+### Runs (Sprint 3)
+
+- `POST /api/v1/runs/prompts/{prompt_id}/run` - Execute prompt (SSE streaming)
+- `GET /api/v1/runs` - List run history
+- `GET /api/v1/runs/{id}` - Get run details
+
 ### Health
 
 - `GET /health` - Health check endpoint
 
-Full API documentation available at `http://localhost:8000/docs` when the backend is running.
+Full API documentation with examples available at `http://localhost:8000/docs` when the backend is running.
 
 ## CI/CD
 
 GitHub Actions workflow runs on pull requests to `main`:
 - Backend: Runs pytest tests
 - Frontend: Runs ESLint and TypeScript checks
+
+## Sprint 3: Adding LLM Provider API Keys
+
+After completing the setup, you'll need to add API keys for LLM providers:
+
+1. **Start the application** (both frontend and backend)
+2. **Login** to your account
+3. **Navigate** to Settings → API Keys (`/settings/api-keys`)
+4. **Click "Add API Key"** and fill in:
+   - Provider (OpenAI, Anthropic, or Google)
+   - Key name (e.g., "My OpenAI Key")
+   - Your API key
+   - Optionally set as default
+
+5. **Test the connection** before saving
+6. **Start using** prompts with variables!
+
+### Where to Get API Keys
+
+- **OpenAI**: https://platform.openai.com/api-keys
+- **Anthropic**: https://console.anthropic.com/settings/keys
+- **Google (Gemini)**: https://aistudio.google.com/app/apikey
 
 ## Troubleshooting
 
@@ -305,6 +408,17 @@ GitHub Actions workflow runs on pull requests to `main`:
 - Verify SUPABASE_JWT_SECRET matches your project's JWT secret
 - Check that the JWT secret is from Project Settings → API
 
+**Missing ENCRYPTION_KEY error:**
+- Generate encryption key: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+- Add to `.env` as `ENCRYPTION_KEY=<generated-key>`
+- Restart backend server
+
+**Alembic migration fails:**
+- Ensure you're in the backend directory
+- Activate virtual environment first
+- Check DATABASE_URL is correct
+- Try: `alembic current` to see current state
+
 ### Frontend Issues
 
 **Supabase auth not working:**
@@ -317,13 +431,43 @@ GitHub Actions workflow runs on pull requests to `main`:
 - Check NEXT_PUBLIC_API_URL is correct
 - Look at browser Network tab for error details
 
-## Next Steps (Sprint 2)
+**Streaming not working:**
+- Check browser console for EventSource errors
+- Verify CORS settings allow your frontend origin
+- Ensure API key is valid and tested
 
-- Prompt CRUD operations
-- Prompt versioning
-- Variable detection and management
-- Tag system
-- Search functionality
+### Sprint 3 Specific Issues
+
+**API key encryption fails:**
+- Verify ENCRYPTION_KEY is a valid Fernet key (44 characters, base64-encoded)
+- Don't use quotes around the key in .env
+- Regenerate if corrupted
+
+**LLM provider errors:**
+- **401 Unauthorized**: API key is invalid or expired
+- **429 Rate Limit**: Too many requests, wait or upgrade plan
+- **500 Server Error**: Check provider status page
+- Test connection in Settings → API Keys
+
+**Variables not detected:**
+- Use `{{variable_name}}` syntax (double curly braces)
+- Variable names: letters, numbers, underscores, hyphens only
+- No spaces inside braces: `{{name}}` not `{{ name }}`
+
+**Streaming stops mid-response:**
+- Check browser console for errors
+- Verify API key has sufficient quota
+- Check network connection stability
+- Look at backend logs for errors
+
+## Next Steps (Sprint 4)
+
+Planned features for future sprints:
+- Flow builder (chain multiple prompts)
+- A/B testing framework
+- Prompt versioning and diff
+- Team collaboration features
+- Advanced analytics dashboard
 
 ## Contributing
 
